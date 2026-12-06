@@ -1,0 +1,58 @@
+== part 1
+torch 2.13.0+cpu | numpy 2.3.3 | everything runs on CPU
+
+== part 2
+      image | tokens | attention GFLOPs | total GFLOPs | attention share
+  224x224   |    196 |              1.4 |         34.9 |              4%
+  384x384   |    576 |             12.2 |        110.8 |             11%
+ 1024x1024  |  4,096 |            618.5 |      1,319.1 |             47%
+ 2048x2048  | 16,384 |          9,895.6 |     12,698.1 |             78%
+ 3840x2160  | 32,400 |         38,698.4 |     44,240.3 |             87%
+1024x1024 vs 384x384: tokens 7.11x -> attention 50.6x, whole model 11.9x
+72 tokens, one joint pass   vs 1,024 tokens: attention 0.49% | whole model 5.85% (17x cheaper)
+36 + 36 tokens, two passes  vs 1,024 tokens: attention 0.25% | whole model 5.80% (17x cheaper)
+
+== part 3
+bin size du = 0.055, dv = 0.098 | expected: zoom du = ln 2 = 0.693, rotation dv = pi/2 = 1.571
+zoom 2x          -> du = +0.715, dv = 0.000, normalised peak = 0.99
+rotate 90 deg    -> du = +0.000, dv = 1.571, normalised peak = 1.00
+translate 12 px  -> du = -0.055, dv = 4.222, normalised peak = 0.70
+
+== part 4
+density slope on log-log axes = -2.00 (theory -2) | samples per px^2: 30.50 at r = 2.4 px vs 0.064 at r = 53 px (474x)
+
+== part 5
+model                  | input seen                  | tokens | target size in its input
+A uniform, low-res     | 16x16 view, 2x2 patches     |     64 | 2 px
+B uniform, full-res    | 128x128 canvas, 8x8 patches |    256 | 16 px
+C glance + fovea       | 32x32 view + 32x32 crop     |  16+16 | 4 px, then 16 px
+
+== part 6
+label 4 at (x, y) = (109, 70)
+quadtree around the target: 52 tokens (28 x 8px, 13 x 16px, 11 x 32px) vs 256 uniform 8px tokens
+
+== part 7
+
+== part 8
+A uniform 16x16    |   64 tokens | test acc  27.0% |    5.4 MFLOPs/canvas | train  40.2s
+B uniform 128x128  |  256 tokens | test acc  80.6% |   41.9 MFLOPs/canvas | train 140.0s
+
+== part 9
+
+== part 10
+fixation error: median 1.2 px | digit fully inside fovea: 100.0%
+C glance + fovea   |   32 tokens | test acc  81.2% |    3.3 MFLOPs/canvas | train  51.9s
+accuracy when the fovea lands on the digit: 81.2% | when it misses: no misses on this test set
+C vs B: attention 0.8% | whole model 7.8% | accuracy +0.6% points
+
+== part 11
+gradient variance at init: no baseline 358 | baseline b = -4.00: 106 (3x lower)
+
+== part 12
+REINFORCE, no baseline  | test hit rate  90.0% | test acc  81.8% | steps to 80% hit rate: 381 | 39.5s
+REINFORCE + baseline    | test hit rate  92.2% | test acc  83.0% | steps to 80% hit rate: 356 | 39.4s
+
+== part 13
+greedy EIG           entropy after 0/4/8/12 glimpses: 6.00 / 4.79 / 3.29 / 1.98 bits | target found: 62%
+look at most likely  entropy after 0/4/8/12 glimpses: 6.00 / 5.34 / 4.55 / 3.82 bits | target found: 14%
+random               entropy after 0/4/8/12 glimpses: 6.00 / 5.19 / 4.44 / 3.85 bits | target found: 20%

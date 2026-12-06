@@ -1,0 +1,33 @@
+flowchart LR
+    img(["image I"])
+    sample["foveated sample<br/>O_t = Φ_g(I)<br/><i>sampling geometry s(r)</i>"]
+    belief[("belief<br/>p(Y | O_1 … O_t)")]
+    done{"confident, or<br/>budget T used?"}
+    answer(["answer Y"])
+    policy["gaze policy π<br/>picks g_t+1"]
+    n1["log-polar grid / quadtree / crop<br/>(this post)"]
+    n2["supervised / REINFORCE /<br/>expected information gain<br/>(this post)"]
+
+    img -->|"gaze g_t"| sample
+    sample --> belief
+    belief --> done
+    done -->|"yes"| answer
+    done -->|"no"| policy
+    policy ==>|"saccade"| sample
+    sample -.- n1
+    policy -.- n2
+
+    classDef input fill:#d3f9d8,stroke:#2f9e44,color:#1a1a1a
+    classDef process fill:#e5dbff,stroke:#5f3dc4,color:#1a1a1a
+    classDef decision fill:#ffe3e3,stroke:#c92a2a,color:#1a1a1a
+    classDef action fill:#ffe8cc,stroke:#d9480f,color:#1a1a1a
+    classDef output fill:#c5f6fa,stroke:#0c8599,color:#1a1a1a
+    classDef storage fill:#fff4e6,stroke:#e67700,color:#1a1a1a
+    classDef note fill:#f8f9fa,stroke:#adb5bd,color:#495057,stroke-dasharray: 4 3
+    class img input
+    class sample process
+    class belief storage
+    class done decision
+    class policy action
+    class answer output
+    class n1,n2 note

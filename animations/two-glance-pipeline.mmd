@@ -1,0 +1,40 @@
+flowchart TB
+    subgraph C["Model C: 32 tokens, 3.3 MFLOPs"]
+        direction LR
+        canvas(["canvas<br/>128x128"])
+        glanceview["glance view<br/>32x32"]
+        glance["Glance TinyViT<br/>1 block, d = 64"]
+        heads["per-token logit<br/>+ (dx, dy) offset"]
+        fix{{"fixation (x, y)"}}
+        cropn["crop 32x32<br/>full resolution"]
+        reader["Reader TinyViT<br/>1 block, d = 64"]
+        outc(["digit class 0-9"])
+        canvas -->|"area downsample 4x"| glanceview
+        glanceview -->|"16 tokens<br/>(8x8 patches)"| glance
+        glance --> heads
+        heads -->|"argmax token<br/>+ offset"| fix
+        fix --> cropn
+        canvas -.->|"pixels"| cropn
+        cropn ==>|"16 tokens<br/>(8x8 patches)"| reader
+        reader -->|"logsumexp<br/>over tokens"| outc
+    end
+    subgraph B["Baseline B: 256 tokens, 41.9 MFLOPs"]
+        direction LR
+        canvasb(["canvas<br/>128x128"])
+        vitb["TinyViT<br/>1 block, d = 64"]
+        outb(["digit class 0-9"])
+        canvasb -->|"256 tokens<br/>(8x8 patches)"| vitb
+        vitb -->|"logsumexp<br/>over tokens"| outb
+    end
+    C ~~~ B
+
+    classDef input fill:#d3f9d8,stroke:#2f9e44,color:#1a1a1a
+    classDef process fill:#e5dbff,stroke:#5f3dc4,color:#1a1a1a
+    classDef decision fill:#ffe3e3,stroke:#c92a2a,color:#1a1a1a
+    classDef output fill:#c5f6fa,stroke:#0c8599,color:#1a1a1a
+    classDef meta fill:#f8f9fa,stroke:#868e96,color:#1a1a1a
+    class canvas,glanceview,cropn,canvasb input
+    class glance,heads,reader,vitb process
+    class fix decision
+    class outc,outb output
+    class C,B meta
